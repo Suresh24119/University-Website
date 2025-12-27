@@ -44,7 +44,7 @@ export default function Footer() {
   // Renamed studentLinks to studentServices for consistency with the changes provided.
   const studentServices = studentLinks;
 
-  const handleSearch = (e) => {
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // In a real application, you would navigate or perform a search action here.
     console.log("Searching for:", searchQuery);

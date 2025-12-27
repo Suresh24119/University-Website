@@ -152,11 +152,11 @@ export default function AdmissionsApplyPage() {
             graduationYear: formData.graduationYear,
             gpa: formData.gpa,
             hasUndergrad: formData.hasUndergrad ? "yes" : "no",
-            undergradInstitution: formData.undergradInstitution || null,
-            undergradDegree: formData.undergradDegree || null,
-            undergradGPA: formData.undergradGPA || null,
+            undergradInstitution: formData.undergradInstitution || undefined,
+            undergradDegree: formData.undergradDegree || undefined,
+            undergradGPA: formData.undergradGPA || undefined,
             statementOfPurpose: formData.statementOfPurpose,
-            achievements: formData.achievements || null,
+            achievements: formData.achievements || undefined,
           }),
         });
 

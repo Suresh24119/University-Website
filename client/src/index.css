@@ -294,4 +294,7 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* 3D Card Effects and Glow Animations */
+  @import './styles/3d-effects.css';
 }

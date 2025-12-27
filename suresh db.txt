@@ -1,0 +1,3 @@
+Collges_db - username 
+Suresh9650@ - password
+mongodb+srv://Collges_db:Suresh9650@@collges.0h88opf.mongodb.net/Collges_db?appName=Collges

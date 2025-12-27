@@ -1,284 +1,659 @@
-import { randomUUID } from "crypto";
-import type {
-  User,
-  InsertUser,
-  ContactSubmission,
-  InsertContact,
-  Department,
-  InsertDepartment,
-  Faculty,
-  InsertFaculty,
-  News,
-  InsertNews,
-  Event,
-  InsertEvent,
-  ApplicationSubmission,
-  InsertApplication,
-} from "@shared/schema";
+import User from './models/User';
+import ContactSubmission from './models/ContactSubmission';
+import Department from './models/Department';
+import Faculty from './models/Faculty';
+import News from './models/News';
+import Event from './models/Event';
+import Application from './models/Application';
+import Course from './models/Course';
+import Enrollment from './models/Enrollment';
+import Assignment from './models/Assignment';
+import Submission from './models/Submission';
+import Notification from './models/Notification';
+import Book from './models/Book';
+import BorrowingTransaction from './models/BorrowingTransaction';
+import LibraryUserProfile from './models/LibraryUserProfile';
+import LibraryDigitalResource from './models/LibraryDigitalResource';
+import ManagementProfile from './models/ManagementProfile';
+import EventRsvp from './models/EventRsvp';
+
+export interface InsertUser {
+  username: string;
+  email: string;
+  password: string;
+  role: 'student' | 'faculty' | 'admin';
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  department?: string;
+}
+
+export interface InsertContact {
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+}
+
+export interface InsertDepartment {
+  name: string;
+  description: string;
+  coursesCount: number;
+  icon: string;
+}
+
+export interface InsertFaculty {
+  name: string;
+  designation: string;
+  department: string;
+  qualification: string;
+  email: string;
+  image?: string | null;
+}
+
+export interface InsertNews {
+  title: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  image?: string | null;
+}
+
+export interface InsertEvent {
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  category: string;
+  image?: string | null;
+}
+
+export interface InsertApplication {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  gender: string;
+  nationality: string;
+  programType: string;
+  programName: string;
+  startTerm: string;
+  highSchool: string;
+  graduationYear: string;
+  gpa: string;
+  hasUndergrad: string;
+  undergradInstitution?: string;
+  undergradDegree?: string;
+  undergradGPA?: string;
+  statementOfPurpose: string;
+  achievements?: string;
+}
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getUser(id: string): Promise<any>;
+  getUserByUsername(username: string): Promise<any>;
+  getUserByEmail(email: string): Promise<any>;
+  createUser(user: InsertUser): Promise<any>;
+  getAllUsers(): Promise<any[]>;
+  updateUser(id: string, updates: Partial<InsertUser>): Promise<any>;
+  deleteUser(id: string): Promise<any>;
   
-  createContactSubmission(contact: InsertContact): Promise<ContactSubmission>;
-  getContactSubmissions(): Promise<ContactSubmission[]>;
+  createContactSubmission(contact: InsertContact): Promise<any>;
+  getContactSubmissions(): Promise<any[]>;
   
-  getDepartments(): Promise<Department[]>;
-  getDepartment(id: string): Promise<Department | undefined>;
-  createDepartment(department: InsertDepartment): Promise<Department>;
+  getDepartments(): Promise<any[]>;
+  getDepartment(id: string): Promise<any>;
+  createDepartment(department: InsertDepartment): Promise<any>;
   
-  getFaculty(): Promise<Faculty[]>;
-  getFacultyMember(id: string): Promise<Faculty | undefined>;
-  createFacultyMember(faculty: InsertFaculty): Promise<Faculty>;
+  getFaculty(): Promise<any[]>;
+  getFacultyMember(id: string): Promise<any>;
+  createFacultyMember(faculty: InsertFaculty): Promise<any>;
   
-  getNews(): Promise<News[]>;
-  getNewsItem(id: string): Promise<News | undefined>;
-  createNews(news: InsertNews): Promise<News>;
+  getNews(): Promise<any[]>;
+  getNewsItem(id: string): Promise<any>;
+  createNews(news: InsertNews): Promise<any>;
   
-  getEvents(): Promise<Event[]>;
-  getEvent(id: string): Promise<Event | undefined>;
-  createEvent(event: InsertEvent): Promise<Event>;
+  getEvents(): Promise<any[]>;
+  getEvent(id: string): Promise<any>;
+  createEvent(event: InsertEvent): Promise<any>;
   
-  getApplications(): Promise<ApplicationSubmission[]>;
-  getApplication(id: string): Promise<ApplicationSubmission | undefined>;
-  createApplication(application: InsertApplication): Promise<ApplicationSubmission>;
-  updateApplicationStatus(id: string, status: string): Promise<ApplicationSubmission | undefined>;
+  getApplications(): Promise<any[]>;
+  getApplication(id: string): Promise<any>;
+  createApplication(application: InsertApplication): Promise<any>;
+  updateApplicationStatus(id: string, status: string): Promise<any>;
+  
+  // Course methods
+  getCourses(filters?: any): Promise<any[]>;
+  getCourse(id: string): Promise<any>;
+  createCourse(course: any): Promise<any>;
+  updateCourse(id: string, updates: any): Promise<any>;
+  deleteCourse(id: string): Promise<any>;
+  getCoursesByInstructor(instructorId: string): Promise<any[]>;
+  
+  // Enrollment methods
+  enrollStudent(studentId: string, courseId: string, studentData: any): Promise<any>;
+  dropCourse(enrollmentId: string): Promise<any>;
+  getEnrollmentsByStudent(studentId: string): Promise<any[]>;
+  getEnrollmentsByCourse(courseId: string): Promise<any[]>;
+  updateEnrollment(enrollmentId: string, updates: any): Promise<any>;
+  getEnrollment(studentId: string, courseId: string): Promise<any>;
+  
+  // Library methods
+  getBooks(filters?: any): Promise<any[]>;
+  getBook(id: string): Promise<any>;
+  createBook(book: any): Promise<any>;
+  updateBook(id: string, updates: any): Promise<any>;
+  deleteBook(id: string): Promise<any>;
+  
+  getBorrowingTransactions(filters?: any): Promise<any[]>;
+  getBorrowingTransaction(id: string): Promise<any>;
+  createBorrowingTransaction(transaction: any): Promise<any>;
+  updateBorrowingTransaction(id: string, updates: any): Promise<any>;
+  
+  getLibraryUsers(filters?: any): Promise<any[]>;
+  getLibraryUser(id: string): Promise<any>;
+  createLibraryUser(user: any): Promise<any>;
+  updateLibraryUser(id: string, updates: any): Promise<any>;
+  
+  getLibraryDigitalResources(filters?: any): Promise<any[]>;
+  getLibraryDigitalResource(id: string): Promise<any>;
+  createLibraryDigitalResource(resource: any): Promise<any>;
+  updateLibraryDigitalResource(id: string, updates: any): Promise<any>;
+  deleteLibraryDigitalResource(id: string): Promise<any>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private contacts: Map<string, ContactSubmission>;
-  private departments: Map<string, Department>;
-  private facultyMembers: Map<string, Faculty>;
-  private newsItems: Map<string, News>;
-  private events: Map<string, Event>;
-  private applications: Map<string, ApplicationSubmission>;
-
-  constructor() {
-    this.users = new Map();
-    this.contacts = new Map();
-    this.departments = new Map();
-    this.facultyMembers = new Map();
-    this.newsItems = new Map();
-    this.events = new Map();
-    this.applications = new Map();
-    
-    this.seedInitialData();
+export class MongoStorage implements IStorage {
+  async getUser(id: string) {
+    return await User.findById(id).select('-password');
   }
 
-  private seedInitialData() {
-    // Seed some initial departments
-    const depts = [
-      { name: "Computer Science", description: "Cutting-edge technology and software development", coursesCount: 25, icon: "Computer" },
-      { name: "Engineering", description: "Mechanical, Civil, and Electrical engineering", coursesCount: 30, icon: "FlaskConical" },
-      { name: "Mathematics", description: "Pure and applied mathematics", coursesCount: 15, icon: "Calculator" },
-      { name: "Business Administration", description: "MBA and business programs", coursesCount: 20, icon: "Briefcase" },
-    ];
-    
-    depts.forEach(dept => {
-      const id = randomUUID();
-      this.departments.set(id, { id, ...dept });
-    });
+  async getUserByUsername(username: string) {
+    return await User.findOne({ username });
+  }
 
-    // Seed faculty members
-    const facultyList = [
-      { name: "Dr. Sarah Johnson", designation: "Professor", department: "Computer Science", qualification: "PhD in CS, MIT", email: "s.johnson@excellence.edu", image: null },
-      { name: "Dr. Michael Chen", designation: "Associate Professor", department: "Engineering", qualification: "PhD in Mechanical Eng, Stanford", email: "m.chen@excellence.edu", image: null },
-    ];
-    
-    facultyList.forEach(faculty => {
-      const id = randomUUID();
-      this.facultyMembers.set(id, { id, ...faculty });
-    });
+  async getUserByEmail(email: string) {
+    return await User.findOne({ email });
+  }
 
-    // Seed news items
-    const newsList = [
+  async createUser(user: InsertUser) {
+    const newUser = new User(user);
+    return await newUser.save();
+  }
+
+  async getAllUsers() {
+    return await User.find().select('-password').sort({ createdAt: -1 });
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>) {
+    return await User.findByIdAndUpdate(id, updates, { new: true }).select('-password');
+  }
+
+  async deleteUser(id: string) {
+    return await User.findByIdAndDelete(id);
+  }
+
+  async createContactSubmission(contact: InsertContact) {
+    const submission = new ContactSubmission(contact);
+    return await submission.save();
+  }
+
+  async getContactSubmissions() {
+    return await ContactSubmission.find().sort({ createdAt: -1 });
+  }
+
+  async getDepartments() {
+    return await Department.find();
+  }
+
+  async getDepartment(id: string) {
+    return await Department.findById(id);
+  }
+
+  async createDepartment(department: InsertDepartment) {
+    const dept = new Department(department);
+    return await dept.save();
+  }
+
+  async getFaculty() {
+    return await Faculty.find();
+  }
+
+  async getFacultyMember(id: string) {
+    return await Faculty.findById(id);
+  }
+
+  async createFacultyMember(faculty: InsertFaculty) {
+    const member = new Faculty(faculty);
+    return await member.save();
+  }
+
+  async getNews() {
+    return await News.find().sort({ publishedAt: -1 });
+  }
+
+  async getNewsItem(id: string) {
+    return await News.findById(id);
+  }
+
+  async createNews(news: InsertNews) {
+    const item = new News(news);
+    return await item.save();
+  }
+
+  async getEvents() {
+    return await Event.find().sort({ createdAt: -1 });
+  }
+
+  async getEvent(id: string) {
+    return await Event.findById(id);
+  }
+
+  async createEvent(event: InsertEvent) {
+    const evt = new Event(event);
+    return await evt.save();
+  }
+
+  async getApplications() {
+    return await Application.find().sort({ createdAt: -1 });
+  }
+
+  async getApplication(id: string) {
+    return await Application.findById(id);
+  }
+
+  async createApplication(application: InsertApplication) {
+    const app = new Application(application);
+    return await app.save();
+  }
+
+  async updateApplicationStatus(id: string, status: string) {
+    return await Application.findByIdAndUpdate(
+      id,
+      { status },
+      { new: true }
+    );
+  }
+
+  // Course methods
+  async getCourses(filters?: any) {
+    const query = filters || {};
+    return await Course.find(query).sort({ createdAt: -1 });
+  }
+
+  async getCourse(id: string) {
+    return await Course.findById(id);
+  }
+
+  async createCourse(course: any) {
+    const newCourse = new Course(course);
+    return await newCourse.save();
+  }
+
+  async updateCourse(id: string, updates: any) {
+    return await Course.findByIdAndUpdate(id, updates, { new: true });
+  }
+
+  async deleteCourse(id: string) {
+    return await Course.findByIdAndDelete(id);
+  }
+
+  async getCoursesByInstructor(instructorId: string) {
+    return await Course.find({ instructor: instructorId }).sort({ createdAt: -1 });
+  }
+
+  // Enrollment methods
+  async enrollStudent(studentId: string, courseId: string, studentData: any) {
+    // Use atomic update to prevent race conditions
+    const course = await Course.findOneAndUpdate(
       { 
-        title: "New Library Wing Inaugurated", 
-        excerpt: "State-of-the-art library facility with modern digital resources opens to students.",
-        content: "The university celebrated the opening of a new library wing featuring cutting-edge technology and collaborative study spaces.",
-        category: "Campus News",
-        image: null
+        _id: courseId,
+        $expr: { $lt: ['$enrolled', '$capacity'] }
       },
-      { 
-        title: "Research Grant Awarded", 
-        excerpt: "$2M grant awarded for renewable energy research project.",
-        content: "Excellence University's research team has been awarded a prestigious $2 million grant for groundbreaking renewable energy research.",
-        category: "Research",
-        image: null
-      },
-    ];
+      { $inc: { enrolled: 1 } },
+      { new: true }
+    );
     
-    newsList.forEach(news => {
-      const id = randomUUID();
-      this.newsItems.set(id, { id, ...news, publishedAt: new Date() });
+    if (!course) {
+      throw new Error('Course is full or not found');
+    }
+
+    const enrollment = new Enrollment({
+      student: studentId,
+      studentName: studentData.name,
+      studentEmail: studentData.email,
+      course: courseId,
+      courseCode: course.code,
+      courseName: course.name,
+      semester: course.semester,
+      year: course.year,
     });
 
-    // Seed events
-    const eventsList = [
+    await enrollment.save();
+
+    return enrollment;
+  }
+
+  async dropCourse(enrollmentId: string) {
+    const enrollment = await Enrollment.findById(enrollmentId);
+    if (!enrollment) throw new Error('Enrollment not found');
+
+    enrollment.status = 'dropped';
+    await enrollment.save();
+
+    // Decrement enrolled count
+    const course = await Course.findById(enrollment.course);
+    if (course && course.enrolled > 0) {
+      course.enrolled -= 1;
+      await course.save();
+    }
+
+    return enrollment;
+  }
+
+  async getEnrollmentsByStudent(studentId: string) {
+    return await Enrollment.find({ student: studentId }).sort({ enrolledAt: -1 });
+  }
+
+  async getEnrollmentsByCourse(courseId: string) {
+    return await Enrollment.find({ course: courseId }).sort({ enrolledAt: -1 });
+  }
+
+  async updateEnrollment(enrollmentId: string, updates: any) {
+    return await Enrollment.findByIdAndUpdate(enrollmentId, updates, { new: true });
+  }
+
+  async getEnrollment(studentId: string, courseId: string) {
+    return await Enrollment.findOne({ student: studentId, course: courseId });
+  }
+
+  // Assignment methods
+  async createAssignment(assignment: any) {
+    const newAssignment = new Assignment(assignment);
+    return await newAssignment.save();
+  }
+
+  async getAssignments(filters?: any) {
+    const query = filters || {};
+    return await Assignment.find(query).sort({ createdAt: -1 });
+  }
+
+  async getAssignment(id: string) {
+    return await Assignment.findById(id);
+  }
+
+  async getAssignmentsByCourse(courseId: string) {
+    return await Assignment.find({ course: courseId }).sort({ dueDate: 1 });
+  }
+
+  async updateAssignment(id: string, updates: any) {
+    return await Assignment.findByIdAndUpdate(id, updates, { new: true });
+  }
+
+  async deleteAssignment(id: string) {
+    return await Assignment.findByIdAndDelete(id);
+  }
+
+  // Submission methods
+  async createSubmission(submission: any) {
+    const newSubmission = new Submission(submission);
+    return await newSubmission.save();
+  }
+
+  async getSubmission(assignmentId: string, studentId: string) {
+    return await Submission.findOne({ assignment: assignmentId, student: studentId });
+  }
+
+  async getSubmissionsByAssignment(assignmentId: string) {
+    return await Submission.find({ assignment: assignmentId }).sort({ submittedAt: -1 });
+  }
+
+  async getSubmissionsByStudent(studentId: string) {
+    return await Submission.find({ student: studentId }).sort({ submittedAt: -1 });
+  }
+
+  async updateSubmission(id: string, updates: any) {
+    return await Submission.findByIdAndUpdate(id, updates, { new: true });
+  }
+
+  async gradeSubmission(id: string, grade: number, feedback: string, gradedBy: string) {
+    return await Submission.findByIdAndUpdate(
+      id,
       {
-        title: "Annual Sports Day",
-        date: "December 15, 2024",
-        time: "9:00 AM - 5:00 PM",
-        location: "Main Sports Complex",
-        category: "Sports",
-        image: null
+        grade,
+        feedback,
+        status: 'graded',
+        gradedBy,
+        gradedAt: new Date()
       },
-      {
-        title: "Tech Symposium 2024",
-        date: "December 10, 2024",
-        time: "10:00 AM - 4:00 PM",
-        location: "Auditorium Hall",
-        category: "Academic",
-        image: null
-      },
-    ];
-    
-    eventsList.forEach(event => {
-      const id = randomUUID();
-      this.events.set(id, { id, ...event, createdAt: new Date() });
-    });
-  }
-
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
+      { new: true }
     );
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  // Notification methods
+  async createNotification(notification: any) {
+    const newNotification = new Notification(notification);
+    return await newNotification.save();
   }
 
-  async createContactSubmission(contact: InsertContact): Promise<ContactSubmission> {
-    const id = randomUUID();
-    const submission: ContactSubmission = {
-      ...contact,
-      id,
-      createdAt: new Date(),
-    };
-    this.contacts.set(id, submission);
-    return submission;
+  async getNotifications(userId: string, unreadOnly: boolean = false) {
+    const query: any = { user: userId };
+    if (unreadOnly) {
+      query.read = false;
+    }
+    return await Notification.find(query).sort({ createdAt: -1 }).limit(50);
   }
 
-  async getContactSubmissions(): Promise<ContactSubmission[]> {
-    return Array.from(this.contacts.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+  async markNotificationAsRead(id: string) {
+    return await Notification.findByIdAndUpdate(id, { read: true }, { new: true });
   }
 
-  async getDepartments(): Promise<Department[]> {
-    return Array.from(this.departments.values());
+  async markAllNotificationsAsRead(userId: string) {
+    return await Notification.updateMany({ user: userId, read: false }, { read: true });
   }
 
-  async getDepartment(id: string): Promise<Department | undefined> {
-    return this.departments.get(id);
+  async deleteNotification(id: string) {
+    return await Notification.findByIdAndDelete(id);
   }
 
-  async createDepartment(department: InsertDepartment): Promise<Department> {
-    const id = randomUUID();
-    const dept: Department = { ...department, id };
-    this.departments.set(id, dept);
-    return dept;
+  async getUnreadNotificationCount(userId: string) {
+    return await Notification.countDocuments({ user: userId, read: false });
+  }
+  // ============================================
+  // Digital Resources Methods
+  // ============================================
+  
+  async getDigitalResources(filters?: { category?: string; search?: string; featured?: boolean }) {
+    try {
+      const query: any = {};
+      
+      if (filters?.category) {
+        query.category = filters.category;
+      }
+      
+      if (filters?.featured !== undefined) {
+        query.featured = filters.featured;
+      }
+      
+      if (filters?.search) {
+        query.$or = [
+          { title: { $regex: filters.search, $options: 'i' } },
+          { description: { $regex: filters.search, $options: 'i' } },
+          { author: { $regex: filters.search, $options: 'i' } },
+          { tags: { $in: [new RegExp(filters.search, 'i')] } }
+        ];
+      }
+      
+      const DigitalResource = (await import('./models/DigitalResource')).default;
+      return await DigitalResource.find(query).sort({ createdAt: -1 });
+    } catch (error) {
+      console.error('Error getting digital resources:', error);
+      throw error;
+    }
+  }
+  
+  async getDigitalResourceById(id: number) {
+    try {
+      const DigitalResource = (await import('./models/DigitalResource')).default;
+      return await DigitalResource.findById(id);
+    } catch (error) {
+      console.error('Error getting digital resource:', error);
+      throw error;
+    }
+  }
+  
+  async createDigitalResource(data: any) {
+    try {
+      const DigitalResource = (await import('./models/DigitalResource')).default;
+      const resource = new DigitalResource(data);
+      return await resource.save();
+    } catch (error) {
+      console.error('Error creating digital resource:', error);
+      throw error;
+    }
+  }
+  
+  async updateDigitalResource(id: number, data: any) {
+    try {
+      const DigitalResource = (await import('./models/DigitalResource')).default;
+      return await DigitalResource.findByIdAndUpdate(id, data, { new: true });
+    } catch (error) {
+      console.error('Error updating digital resource:', error);
+      throw error;
+    }
+  }
+  
+  async deleteDigitalResource(id: number) {
+    try {
+      const DigitalResource = (await import('./models/DigitalResource')).default;
+      const result = await DigitalResource.findByIdAndDelete(id);
+      return !!result;
+    } catch (error) {
+      console.error('Error deleting digital resource:', error);
+      throw error;
+    }
+  }
+  
+  async incrementDownloadCount(id: number) {
+    try {
+      const DigitalResource = (await import('./models/DigitalResource')).default;
+      return await DigitalResource.findByIdAndUpdate(
+        id,
+        { $inc: { downloads: 1 } },
+        { new: true }
+      );
+    } catch (error) {
+      console.error('Error incrementing download count:', error);
+      throw error;
+    }
+  }
+  
+  async incrementViewCount(id: number) {
+    try {
+      const DigitalResource = (await import('./models/DigitalResource')).default;
+      return await DigitalResource.findByIdAndUpdate(
+        id,
+        { $inc: { views: 1 } },
+        { new: true }
+      );
+    } catch (error) {
+      console.error('Error incrementing view count:', error);
+      throw error;
+    }
   }
 
-  async getFaculty(): Promise<Faculty[]> {
-    return Array.from(this.facultyMembers.values());
+  // ============================================
+  // Library Management Methods
+  // ============================================
+  
+  async getBooks(filters?: any) {
+    const query = filters || {};
+    return await Book.find(query).sort({ createdAt: -1 });
   }
 
-  async getFacultyMember(id: string): Promise<Faculty | undefined> {
-    return this.facultyMembers.get(id);
+  async getBook(id: string) {
+    return await Book.findById(id);
   }
 
-  async createFacultyMember(faculty: InsertFaculty): Promise<Faculty> {
-    const id = randomUUID();
-    const member: Faculty = { ...faculty, id, image: faculty.image ?? null };
-    this.facultyMembers.set(id, member);
-    return member;
+  async createBook(book: any) {
+    const newBook = new Book(book);
+    return await newBook.save();
   }
 
-  async getNews(): Promise<News[]> {
-    return Array.from(this.newsItems.values()).sort(
-      (a, b) => b.publishedAt.getTime() - a.publishedAt.getTime()
-    );
+  async updateBook(id: string, updates: any) {
+    return await Book.findByIdAndUpdate(id, updates, { new: true });
   }
 
-  async getNewsItem(id: string): Promise<News | undefined> {
-    return this.newsItems.get(id);
+  async deleteBook(id: string) {
+    return await Book.findByIdAndDelete(id);
   }
 
-  async createNews(news: InsertNews): Promise<News> {
-    const id = randomUUID();
-    const item: News = {
-      ...news,
-      id,
-      image: news.image ?? null,
-      publishedAt: new Date(),
-    };
-    this.newsItems.set(id, item);
-    return item;
+  async getBorrowingTransactions(filters?: any) {
+    const query = filters || {};
+    return await BorrowingTransaction.find(query)
+      .populate('bookId', 'title author isbn')
+      .populate('userId', 'firstName lastName email')
+      .sort({ borrowDate: -1 });
   }
 
-  async getEvents(): Promise<Event[]> {
-    return Array.from(this.events.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+  async getBorrowingTransaction(id: string) {
+    return await BorrowingTransaction.findById(id)
+      .populate('bookId', 'title author isbn')
+      .populate('userId', 'firstName lastName email');
   }
 
-  async getEvent(id: string): Promise<Event | undefined> {
-    return this.events.get(id);
+  async createBorrowingTransaction(transaction: any) {
+    const newTransaction = new BorrowingTransaction(transaction);
+    return await newTransaction.save();
   }
 
-  async createEvent(event: InsertEvent): Promise<Event> {
-    const id = randomUUID();
-    const evt: Event = {
-      ...event,
-      id,
-      image: event.image ?? null,
-      createdAt: new Date(),
-    };
-    this.events.set(id, evt);
-    return evt;
+  async updateBorrowingTransaction(id: string, updates: any) {
+    return await BorrowingTransaction.findByIdAndUpdate(id, updates, { new: true });
   }
 
-  async getApplications(): Promise<ApplicationSubmission[]> {
-    return Array.from(this.applications.values()).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
+  async getLibraryUsers(filters?: any) {
+    const query = filters || {};
+    return await LibraryUserProfile.find(query)
+      .populate('userId', 'firstName lastName email')
+      .sort({ createdAt: -1 });
   }
 
-  async getApplication(id: string): Promise<ApplicationSubmission | undefined> {
-    return this.applications.get(id);
+  async getLibraryUser(id: string) {
+    return await LibraryUserProfile.findById(id)
+      .populate('userId', 'firstName lastName email');
   }
 
-  async createApplication(application: InsertApplication): Promise<ApplicationSubmission> {
-    const id = randomUUID();
-    const submission: ApplicationSubmission = {
-      ...application,
-      id,
-      status: "pending",
-      createdAt: new Date(),
-    };
-    this.applications.set(id, submission);
-    return submission;
+  async createLibraryUser(user: any) {
+    const newUser = new LibraryUserProfile(user);
+    return await newUser.save();
   }
 
-  async updateApplicationStatus(id: string, status: string): Promise<ApplicationSubmission | undefined> {
-    const application = this.applications.get(id);
-    if (!application) return undefined;
-    
-    const updated = { ...application, status };
-    this.applications.set(id, updated);
-    return updated;
+  async updateLibraryUser(id: string, updates: any) {
+    return await LibraryUserProfile.findByIdAndUpdate(id, updates, { new: true });
+  }
+
+  async getLibraryDigitalResources(filters?: any) {
+    const query = filters || {};
+    return await LibraryDigitalResource.find(query).sort({ createdAt: -1 });
+  }
+
+  async getLibraryDigitalResource(id: string) {
+    return await LibraryDigitalResource.findById(id);
+  }
+
+  async createLibraryDigitalResource(resource: any) {
+    const newResource = new LibraryDigitalResource(resource);
+    return await newResource.save();
+  }
+
+  async updateLibraryDigitalResource(id: string, updates: any) {
+    return await LibraryDigitalResource.findByIdAndUpdate(id, updates, { new: true });
+  }
+
+  async deleteLibraryDigitalResource(id: string) {
+    return await LibraryDigitalResource.findByIdAndDelete(id);
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new MongoStorage();

@@ -1,149 +1,149 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+// User schemas
+export const insertUserSchema = z.object({
+  username: z.string().min(1),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  role: z.enum(["student", "faculty", "admin"]).default("student"),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  phone: z.string().optional(),
+  department: z.string().optional(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const loginSchema = z.object({
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(1, "Password is required"),
 });
+
+export const registerSchema = insertUserSchema;
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type LoginCredentials = z.infer<typeof loginSchema>;
 
-export const contactSubmissions = pgTable("contact_submissions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone").notNull(),
-  subject: text("subject").notNull(),
-  message: text("message").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export const insertContactSchema = createInsertSchema(contactSubmissions).omit({
-  id: true,
-  createdAt: true,
+// Contact submission schemas
+export const insertContactSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().min(1, "Phone number is required"),
+  subject: z.string().min(1, "Subject is required"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
 });
 
 export type InsertContact = z.infer<typeof insertContactSchema>;
-export type ContactSubmission = typeof contactSubmissions.$inferSelect;
 
-export const departments = pgTable("departments", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
-  description: text("description").notNull(),
-  coursesCount: integer("courses_count").notNull(),
-  icon: text("icon").notNull(),
-});
-
-export const insertDepartmentSchema = createInsertSchema(departments).omit({
-  id: true,
+// Department schemas
+export const insertDepartmentSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().min(1),
+  coursesCount: z.number().int().positive(),
+  icon: z.string().min(1),
 });
 
 export type InsertDepartment = z.infer<typeof insertDepartmentSchema>;
-export type Department = typeof departments.$inferSelect;
 
-export const faculty = pgTable("faculty", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
-  designation: text("designation").notNull(),
-  department: text("department").notNull(),
-  qualification: text("qualification").notNull(),
-  email: text("email").notNull(),
-  image: text("image").default(sql`null`),
-});
-
-export const insertFacultySchema = createInsertSchema(faculty).omit({
-  id: true,
+// Faculty schemas
+export const insertFacultySchema = z.object({
+  name: z.string().min(1),
+  designation: z.string().min(1),
+  department: z.string().min(1),
+  qualification: z.string().min(1),
+  email: z.string().email(),
+  image: z.string().optional().nullable(),
 });
 
 export type InsertFaculty = z.infer<typeof insertFacultySchema>;
-export type Faculty = typeof faculty.$inferSelect;
 
-export const news = pgTable("news", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: text("title").notNull(),
-  excerpt: text("excerpt").notNull(),
-  content: text("content").notNull(),
-  category: text("category").notNull(),
-  image: text("image").default(sql`null`),
-  publishedAt: timestamp("published_at").defaultNow().notNull(),
-});
-
-export const insertNewsSchema = createInsertSchema(news).omit({
-  id: true,
-  publishedAt: true,
+// News schemas
+export const insertNewsSchema = z.object({
+  title: z.string().min(1),
+  excerpt: z.string().min(1),
+  content: z.string().min(1),
+  category: z.string().min(1),
+  image: z.string().optional().nullable(),
 });
 
 export type InsertNews = z.infer<typeof insertNewsSchema>;
-export type News = typeof news.$inferSelect;
 
-export const events = pgTable("events", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: text("title").notNull(),
-  date: text("date").notNull(),
-  time: text("time").notNull(),
-  location: text("location").notNull(),
-  category: text("category").notNull(),
-  image: text("image").default(sql`null`),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export const insertEventSchema = createInsertSchema(events).omit({
-  id: true,
-  createdAt: true,
+// Event schemas
+export const insertEventSchema = z.object({
+  title: z.string().min(1),
+  date: z.string().min(1),
+  time: z.string().min(1),
+  location: z.string().min(1),
+  category: z.string().min(1),
+  image: z.string().optional().nullable(),
 });
 
 export type InsertEvent = z.infer<typeof insertEventSchema>;
-export type Event = typeof events.$inferSelect;
 
-export const applicationSubmissions = pgTable("application_submissions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  // Personal Information
-  firstName: text("first_name").notNull(),
-  lastName: text("last_name").notNull(),
-  email: text("email").notNull(),
-  phone: text("phone").notNull(),
-  dateOfBirth: text("date_of_birth").notNull(),
-  gender: text("gender").notNull(),
-  nationality: text("nationality").notNull(),
-  
-  // Program Information
-  programType: text("program_type").notNull(),
-  programName: text("program_name").notNull(),
-  startTerm: text("start_term").notNull(),
-  
-  // Educational Background
-  highSchool: text("high_school").notNull(),
-  graduationYear: text("graduation_year").notNull(),
-  gpa: text("gpa").notNull(),
-  hasUndergrad: text("has_undergrad").notNull(),
-  undergradInstitution: text("undergrad_institution"),
-  undergradDegree: text("undergrad_degree"),
-  undergradGPA: text("undergrad_gpa"),
-  
-  // Additional Information
-  statementOfPurpose: text("statement_of_purpose").notNull(),
-  achievements: text("achievements"),
-  
-  // Status
-  status: text("status").notNull().default("pending"),
-  
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export const insertApplicationSchema = createInsertSchema(applicationSubmissions).omit({
-  id: true,
-  createdAt: true,
-  status: true,
+// Application schemas
+export const insertApplicationSchema = z.object({
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  email: z.string().email(),
+  phone: z.string().min(1),
+  dateOfBirth: z.string().min(1),
+  gender: z.string().min(1),
+  nationality: z.string().min(1),
+  programType: z.string().min(1),
+  programName: z.string().min(1),
+  startTerm: z.string().min(1),
+  highSchool: z.string().min(1),
+  graduationYear: z.string().min(1),
+  gpa: z.string().min(1),
+  hasUndergrad: z.string().min(1),
+  undergradInstitution: z.string().optional().nullable().transform(val => val === null ? undefined : val),
+  undergradDegree: z.string().optional().nullable().transform(val => val === null ? undefined : val),
+  undergradGPA: z.string().optional().nullable().transform(val => val === null ? undefined : val),
+  statementOfPurpose: z.string().min(1),
+  achievements: z.string().optional().nullable().transform(val => val === null ? undefined : val),
 });
 
 export type InsertApplication = z.infer<typeof insertApplicationSchema>;
-export type ApplicationSubmission = typeof applicationSubmissions.$inferSelect;
+
+// Full entity types (with id and timestamps)
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  role: "student" | "faculty" | "admin";
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  department?: string;
+  createdAt: Date;
+}
+
+export interface ContactSubmission extends InsertContact {
+  id: string;
+  createdAt: Date;
+}
+
+export interface Department extends InsertDepartment {
+  id: string;
+}
+
+export interface Faculty extends InsertFaculty {
+  id: string;
+}
+
+export interface News extends InsertNews {
+  id: string;
+  publishedAt: Date;
+}
+
+export interface Event extends InsertEvent {
+  id: string;
+  createdAt: Date;
+}
+
+export interface ApplicationSubmission extends InsertApplication {
+  id: string;
+  status: string;
+  createdAt: Date;
+}
+
+// Re-export library schemas
+export * from './librarySchema';
